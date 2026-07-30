@@ -12,3 +12,31 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model AnonymousOwner {
+  id        String      @id @default(cuid())
+  tokenHash String      @unique
+  expiresAt DateTime
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  links     ShortLink[]
+
+  @@index([expiresAt])
+}
+
+model ShortLink {
+  id           String         @id @default(cuid())
+  alias        String         @unique
+  originalUrl  String
+  note         String?
+  passwordHash String?
+  isActive     Boolean        @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  ownerId      String
+  owner        AnonymousOwner @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([ownerId, deletedAt, createdAt])
+  @@index([ownerId, isActive, deletedAt])
+}
