@@ -4,7 +4,7 @@ import { apiRequest } from './api.js'
 describe('apiRequest', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('sends the JSON content type for a bodyless DELETE mutation', async () => {
+  it('sends an empty JSON document for a DELETE mutation without explicit data', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ data: { retired: true } }), {
         status: 200,
@@ -19,6 +19,7 @@ describe('apiRequest', () => {
       '/api/links/link-1',
       expect.objectContaining({
         method: 'DELETE',
+        body: '{}',
         headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
       }),
     )
