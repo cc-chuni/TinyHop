@@ -1,0 +1,16 @@
+node_modules
+client/node_modules
+client/dist
+coverage
+*.log
+.DS_Store
+.superpowers/
+.ai-notes/
+AGENTS.md
+
+# Keep environment variables out of version control
+.env
+client/.env
+
+# Spectra app data
+.spectra/

@@ -1,0 +1,27 @@
+{
+  "name": "tinyhop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "prisma:validate": "prisma validate",
+    "check": "npm run build && npm run prisma:validate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "TinyHop URL shortener interview project",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.6.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^5.22.0"
+  }
+}
