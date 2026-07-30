@@ -4,6 +4,7 @@ export async function apiRequest(path, options = {}) {
   const response = await fetch(path, {
     credentials: 'same-origin',
     ...options,
+    ...(isMutation && options.body === undefined ? { body: '{}' } : {}),
     headers: {
       ...(isMutation ? { 'Content-Type': 'application/json' } : {}),
       ...options.headers,
