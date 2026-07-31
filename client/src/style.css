@@ -8,6 +8,7 @@
     background: #fdfdfc;
     font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
     font-synthesis: none;
+    scrollbar-gutter: stable;
   }
 
   * { box-sizing: border-box; }
