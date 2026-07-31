@@ -28,6 +28,7 @@ describe('same-origin application shell', () => {
 
     expect(response.status).toBe(200)
     expect(response.type).toContain('html')
-    expect(response.text).toContain('<div id="app"></div>')
+    expect(response.text).toContain('<div id="app">')
+    expect(response.text).toContain('id="initial-loader"')
   })
 })

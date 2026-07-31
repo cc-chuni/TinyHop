@@ -38,7 +38,8 @@ describe('password-protected public link', () => {
 
     expect(response.status).toBe(200)
     expect(response.type).toContain('html')
-    expect(response.text).toContain('<div id="app"></div>')
+    expect(response.text).toContain('<div id="app">')
+    expect(response.text).toContain('id="initial-loader"')
   })
 
   it('returns only the destination for the correct password', async () => {

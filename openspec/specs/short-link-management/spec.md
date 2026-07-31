@@ -704,3 +704,27 @@ tests:
   - server/tests/link-creation.integration.test.js
   - server/tests/public-resolution.integration.test.js
 -->
+
+---
+### Requirement: Link creation is rate limited
+The system SHALL rate limit link creation attempts using a stable public request policy keyed by the requester's address.
+
+#### Scenario: Limit is exceeded
+- **WHEN** a visitor exceeds the configured creation-attempt threshold within the configured window
+- **THEN** the system returns `429 RATE_LIMITED` without creating another link
+
+#### Scenario: Limit is not exceeded
+- **WHEN** a visitor creates links at or below the configured threshold within the configured window
+- **THEN** each request is processed normally and creates the requested link
+
+<!-- @trace
+source: harden-link-creation-rate-limit
+updated: 2026-07-31
+code:
+  - README.md
+  - server/src/routes/links.js
+tests:
+  - server/tests/password-unlock.integration.test.js
+  - server/tests/app.test.js
+  - server/tests/link-creation.integration.test.js
+-->
