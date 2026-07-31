@@ -58,6 +58,7 @@ cp .env.example .env
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/tinyhop?schema=public"
 NODE_ENV="development"
 PORT=3000
+TRUST_PROXY_HOPS=0
 APP_ORIGIN="http://localhost:5173,http://localhost:3000"
 OWNER_COOKIE_NAME="tinyhop_owner"
 ```
@@ -124,6 +125,7 @@ npx prisma migrate deploy   # 套用已提交的 migration
 5. 設定環境變數：
    - `DATABASE_URL`：Render PostgreSQL connection string
    - `NODE_ENV=production`
+   - `TRUST_PROXY_HOPS=1`：Render Web Service 前方的一層受信任反向代理
    - `APP_ORIGIN=https://<your-service>.onrender.com`
    - `OWNER_COOKIE_NAME=tinyhop_owner`
 6. 部署後依下方清單執行 smoke test。
