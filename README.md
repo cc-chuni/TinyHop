@@ -114,7 +114,7 @@ npx prisma migrate deploy   # 套用已提交的 migration
 - 刪除採軟刪除且不可恢復；alias 永久保留，避免舊 Email、QR Code 或印刷品被新使用者接管。
 - 不實作登入、Recovery Key、既有連結編輯、alias 重用、點擊分析或 GA4 報表。
 
-其他防護包含 Zod 輸入驗證、owner-scoped 查詢、密碼與 Token 雜湊、可信 Origin 與 JSON mutation 檢查、密碼及 metadata rate limit。Metadata 服務會限制 HTTP/HTTPS、阻擋私有／loopback／link-local IP、重新檢查每次 redirect，並限制逾時、回應大小、HTML 類型與轉址次數；遠端 JavaScript 不會被執行。
+其他防護包含 Zod 輸入驗證、owner-scoped 查詢、密碼與 Token 雜湊、可信 Origin 與 JSON mutation 檢查、密碼及 metadata rate limit。Metadata 服務會限制 HTTP/HTTPS、阻擋私有／loopback／link-local IP，並把實際連線固定到已驗證的公開 IP；每次 redirect 都會重新解析、檢查與固定連線。服務同時限制逾時、回應大小、HTML 類型與轉址次數，且不執行遠端 JavaScript。
 
 ## Render 部署
 
