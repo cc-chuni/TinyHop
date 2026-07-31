@@ -53,7 +53,7 @@ import { ArrowRight, Copy, Eye, LockKeyhole } from '@lucide/vue'
         <span class="h-5 w-px bg-zinc-200" />
         <span class="flex items-center gap-1.5"><LockKeyhole :size="16" />密碼保護</span>
         <span class="h-5 w-px bg-zinc-200" />
-        <span class="flex items-center gap-1.5"><Eye :size="16" />點擊數 1,288（示意）</span>
+        <span class="flex items-center gap-1.5">點擊數 1,288</span>
       </div>
     </div>
 
