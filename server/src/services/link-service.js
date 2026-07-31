@@ -13,6 +13,7 @@ function toSafeLink(link) {
     note: link.note,
     isActive: link.isActive,
     isPasswordProtected: Boolean(link.passwordHash),
+    clickCount: link.clickCount,
     createdAt: link.createdAt,
     updatedAt: link.updatedAt,
   }
@@ -144,8 +145,17 @@ export function createLinkService({ prisma, ownerService, generateAliasFn = gene
     if (!link.passwordHash || !(await bcrypt.compare(password, link.passwordHash))) {
       throw new HttpError(401, 'INVALID_LINK_PASSWORD', '密碼不正確。')
     }
+    await incrementClickCount(alias)
     return link.originalUrl
   }
 
-  return { create, list, resolvePublic, retire, toSafeLink, unlock, updateStatus }
+  async function incrementClickCount(alias) {
+    try {
+      await prisma.shortLink.update({ where: { alias }, data: { clickCount: { increment: 1 } } })
+    } catch {
+      // Best-effort counter: a failed increment must not block a successful redirect or unlock.
+    }
+  }
+
+  return { create, incrementClickCount, list, resolvePublic, retire, toSafeLink, unlock, updateStatus }
 }

@@ -62,6 +62,28 @@ describe('password-protected public link', () => {
     expect(JSON.stringify(response.body)).not.toContain(destinationUrl)
   })
 
+  it('increments click count on successful unlock', async () => {
+    const before = await prisma.shortLink.findUnique({ where: { alias } })
+
+    await request(createApp({ serveClient: false, prisma }))
+      .post(`/api/public/links/${alias}/unlock`)
+      .send({ password: 'Open!123' })
+
+    const after = await prisma.shortLink.findUnique({ where: { alias } })
+    expect(after.clickCount).toBe(before.clickCount + 1)
+  })
+
+  it('does not change click count on wrong password', async () => {
+    const before = await prisma.shortLink.findUnique({ where: { alias } })
+
+    await request(createApp({ serveClient: false, prisma }))
+      .post(`/api/public/links/${alias}/unlock`)
+      .send({ password: 'Wrong!12' })
+
+    const after = await prisma.shortLink.findUnique({ where: { alias } })
+    expect(after.clickCount).toBe(before.clickCount)
+  })
+
   it('rate limits repeated attempts with a stable envelope', async () => {
     const app = createApp({ serveClient: false, prisma })
     const responses = []

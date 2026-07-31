@@ -14,7 +14,7 @@ locale: tw
 # parallel_tasks: true
 
 # Claude slash commands (set true to also generate /spectra:X commands)
-# claude_slash_commands: true
+claude_slash_commands: true
 
 # Enable git worktree support for isolated change branches
 # worktree: true
@@ -27,6 +27,6 @@ locale: tw
 #   apply: high
 
 # AI tools to generate instruction files for
-# tools:
-#   - claude
-#   - cursor
+tools:
+  - claude
+  - codex

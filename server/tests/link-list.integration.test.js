@@ -72,6 +72,7 @@ describe('owner-scoped link list', () => {
     expect(response.body.data).toMatchObject({ page: 2, pageSize: 2, totalItems: 5, totalPages: 3 })
     expect(response.body.data.items).toHaveLength(2)
     expect(response.body.data.items.every((link) => link.alias.startsWith(first.base))).toBe(true)
+    expect(response.body.data.items.every((link) => link.clickCount === 0)).toBe(true)
     expect(JSON.stringify(response.body)).not.toContain('passwordHash')
     expect(JSON.stringify(response.body)).not.toContain('tokenHash')
   }, 20_000)

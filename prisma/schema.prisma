@@ -31,6 +31,7 @@ model ShortLink {
   note         String?
   passwordHash String?
   isActive     Boolean        @default(true)
+  clickCount   Int            @default(0)
   deletedAt    DateTime?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt

@@ -51,6 +51,7 @@ describe('short-link creation persistence', () => {
       originalUrl,
       note: '夏季活動頁',
       isPasswordProtected: true,
+      clickCount: 0,
     })
     expect(response.body.data).not.toHaveProperty('passwordHash')
     expect(stored.originalUrl).toBe(originalUrl)
