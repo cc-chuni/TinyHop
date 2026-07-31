@@ -1,6 +1,10 @@
 # TinyHop
 
+![TinyHop 首頁](docs/screenshots/home.png)
+
 TinyHop 是一個以面試題為基礎完成的縮網址服務。匿名使用者不需註冊即可建立及管理自己的短網址；公開訪客則會被直接轉址、要求輸入密碼，或看到不洩漏內部狀態的共用不可用頁。
+
+
 
 ## 功能
 
@@ -9,6 +13,7 @@ TinyHop 是一個以面試題為基礎完成的縮網址服務。匿名使用者
 - 搜尋、啟用狀態篩選及後端頁碼分頁
 - 複製、開啟、啟用／停用及不可逆刪除
 - 密碼保護與公開密碼驗證
+- 每組短網址的累計點擊數統計（成功轉址與密碼解鎖都會計入）
 - 完整保留目的網址 query，並在建立頁預覽 UTM 活動參數
 - 安全取得目的頁面的標題與描述，作為可編輯備註
 - 不存在、停用及刪除連結共用相同的不可用狀態
@@ -31,6 +36,7 @@ TinyHop/
 ├── server/              # Express routes、services、middleware 與 API tests
 ├── prisma/              # Prisma schema 與 migrations
 ├── docs/design/         # 核准 UI 與響應式實作規則
+├── docs/screenshots/    # README 用的目前畫面截圖
 ├── docs/AI_USAGE.md     # 經確認的公開 AI 協作紀錄
 ├── openspec/            # Spectra 規格與變更文件
 └── .env.example         # 不含密鑰的環境變數範例

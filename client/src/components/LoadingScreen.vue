@@ -20,7 +20,7 @@
   position: absolute;
   width: 16px;
   height: 16px;
-  background-color: #065f46;
+  background-color: #e8a83c;
   border-radius: 50%;
   animation: spinner-orbit 2s infinite linear;
 }
@@ -28,31 +28,31 @@
 .spinner div:nth-child(1) {
   left: 0px;
   animation-delay: 0.15s;
-  background-color: rgba(6, 95, 70, 0.9);
+  background-color: rgba(232, 168, 60, 0.9);
 }
 
 .spinner div:nth-child(2) {
   left: 20px;
   animation-delay: 0.3s;
-  background-color: rgba(6, 95, 70, 0.8);
+  background-color: rgba(232, 168, 60, 0.8);
 }
 
 .spinner div:nth-child(3) {
   left: 40px;
   animation-delay: 0.45s;
-  background-color: rgba(6, 95, 70, 0.7);
+  background-color: rgba(232, 168, 60, 0.7);
 }
 
 .spinner div:nth-child(4) {
   left: 60px;
   animation-delay: 0.6s;
-  background-color: rgba(6, 95, 70, 0.6);
+  background-color: rgba(232, 168, 60, 0.6);
 }
 
 .spinner div:nth-child(5) {
   left: 80px;
   animation-delay: 0.75s;
-  background-color: rgba(6, 95, 70, 0.5);
+  background-color: rgba(232, 168, 60, 0.5);
 }
 
 @keyframes spinner-orbit {
