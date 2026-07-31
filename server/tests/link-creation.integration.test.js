@@ -69,4 +69,23 @@ describe('short-link creation persistence', () => {
     expect(response.status).toBe(201)
     expect(response.body.data.alias).toMatch(/^[a-z0-9]{7}$/)
   })
+
+  it('rate limits repeated creation attempts with a stable envelope', async () => {
+    const app = createApp({ serveClient: false, prisma })
+    const responses = []
+    for (let attempt = 0; attempt < 21; attempt += 1) {
+      responses.push(
+        await request(app)
+          .post('/api/links')
+          .send({ originalUrl: `https://example.com/rate-limit-${attempt}` }),
+      )
+    }
+
+    responses.slice(0, 20).forEach((response) => {
+      expect(response.status).toBe(201)
+      aliases.add(response.body.data.alias)
+    })
+    expect(responses[20].status).toBe(429)
+    expect(responses[20].body.error.code).toBe('RATE_LIMITED')
+  }, 30_000)
 })

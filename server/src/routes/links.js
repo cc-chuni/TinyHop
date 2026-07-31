@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { rateLimit } from 'express-rate-limit'
 import { validate } from '../middleware/validate.js'
 import { requireOwner, requireTrustedMutationOrigin } from '../middleware/management-security.js'
 import {
@@ -11,6 +12,17 @@ import {
 export function createLinksRouter({ env, linkService, ownerService }) {
   const router = Router()
   const protectMutation = requireTrustedMutationOrigin(env)
+  const createLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_request, response) => {
+      response.status(429).json({
+        error: { code: 'RATE_LIMITED', message: '建立短網址的次數過多，請稍後再試。' },
+      })
+    },
+  })
 
   router.get('/', validate(listLinksQuerySchema, 'query'), async (request, response, next) => {
     try {
@@ -30,7 +42,7 @@ export function createLinksRouter({ env, linkService, ownerService }) {
     }
   })
 
-  router.post('/', protectMutation, validate(createLinkSchema), async (request, response, next) => {
+  router.post('/', createLimiter, protectMutation, validate(createLinkSchema), async (request, response, next) => {
     try {
       const link = await linkService.create(request, response, request.body)
       response.status(201).json({ data: link })
