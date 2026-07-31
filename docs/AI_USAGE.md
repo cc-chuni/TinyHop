@@ -49,3 +49,19 @@
 **AI 的回應／建議**：「公開分享過的 alias 若在刪除、停用或管理身份過期後重新被註冊，舊 Email、QR Code、社群貼文或印刷品中的短網址可能被導向新擁有者的網站，形成 alias takeover。軟刪除或永久保留 alias reservation 可以避免舊連結被新的目的地接管。管理 Session 過期只代表無法再證明所有權，不應改變公開連結狀態或釋放 alias。」
 
 **最終判斷**：「重新輸入相同 alias 無法證明原所有權；舊連結仍可能存在於 Email、QR Code、社群或印刷品，重新分配會產生接管風險。復原便利性不能犧牲既有訪客安全。採退役式軟刪除：刪除後從管理列表隱藏且不可轉址，停用則可重新啟用；alias 永不重新分配。管理 Session 到期只影響管理權，不改變連結的公開狀態或釋放 alias。」
+
+## 上線後安全檢視與修正優先級
+
+**Prompt（節錄、整理）**：「TinyHop 已完成核心功能、部署與基本操作驗證。請以正式上線準備度檢視目前專案，範圍包含安全性、功能正確性、狀態一致性、測試覆蓋、部署可靠性與文件完整度。請將發現依風險與影響程度排序，說明問題位置、可能造成的實際結果、建議修正方式與驗證方法，並區分交件前必須處理、建議處理及可延後項目。請避免只提出風格偏好或超出本次需求的架構重寫。」
+
+**AI 的回應／建議**：「檢視發現兩項應優先於視覺處理的安全風險：Express 未明確設定 Render 反向代理信任範圍，IP rate limit 可能退化成所有訪客共用；metadata 服務雖先驗證 DNS 結果，實際 `fetch` 會再次解析，仍存在 DNS rebinding 的 SSRF 缺口。其次才是列表狀態同步、搜尋競態、公開預覽路由、CI 與文件一致性。」
+
+**最終判斷**：「優先處理會影響正式環境安全邊界的代理限流與 metadata SSRF，再處理介面狀態及視覺。代理信任採可設定的明確 hop count，不無條件信任 forwarded headers；metadata 實際連線須固定使用已驗證的公開 IP，且每次 redirect 都要重新驗證。代理限流修正已合併、部署，並以正式環境同一來源連續送出錯誤密碼驗證：前五次回傳 `401`，第六次回傳 `429`，證明既有限流門檻在反向代理設定下生效。metadata DNS rebinding 修正已合併、部署，並以正式環境驗證：公開網址可正常取得 metadata，私有與 link-local 位址在連線前即被拒絕，API response shape 不變。兩項修正的完整測試、production build 與 Prisma schema validation 均已重新執行並確認通過。」
+
+## 變更粒度與 AI 協作流程修正
+
+**Prompt（節錄、整理）**：「檢視目前的 Git 歷史後，我注意到核心功能雖然透過 feature branch 與 PR 完成，但單一 Spectra change 和 commit 同時涵蓋資料模型、API、前端、測試與文件。請從實際團隊協作角度評估，這種變更粒度會如何影響 code review、問題定位、合併衝突、局部回退及其他成員的開發工作，並分別說明變更尚未合併與已進入共享 `main` 時，適合採取哪些處理方式。除了修正目前的結果，也請回頭檢視我的 AI 協作與作業流程，分析哪些提問及執行習慣使我把完整 Roadmap 當成一個 change 一次實作，並協助我建立可重複使用的 change-size gate、實作停靠點與 commit 前檢查流程。改善方式不能透過重寫共享歷史掩蓋問題，也不能只停留在反思，必須能由後續拆分的 Spectra change、測試、commit 與 PR 驗證。」
+
+**AI 的回應／建議**：「核心 commit 訊息符合 Conventional Commits，但同時包含多個可獨立決策與回退的功能，會提高 reviewer 負擔、合併衝突與局部回退成本。主要流程問題是將完整產品 Roadmap、Spectra change、實作任務與 commit 視為同一層級，並讓 AI 完成全部 tasks 後才建立 commit。尚未合併的變更應先轉為 Draft 並依依賴拆成可獨立驗證的 PR；已進入共享 main 的歷史不應為美化而重寫，應建立 follow-up Issue、修正 PR 與 retrospective。後續每個 change 應在 apply 前確認 Goal、Non-Goals、影響模組、驗證方式與回退單位，並在每個可獨立運作的垂直切片完成後停止回報。」
+
+**最終判斷**：「保留已合併的核心歷史，不使用 rebase、reset 或 force push 重建紀錄。大型 change 的成因不是需求分析不足，而是缺少從 Roadmap 到可審查工程變更的拆分關卡。後續加入 change-size gate：實作前先判斷需求是否適合作為一個 Spectra change 與一個 commit，列出預計修改模組與 Non-Goals；若包含多個可獨立決策的功能，先拆分再 apply。實作時依 tasks 推進，但每完成一個可獨立運作的垂直切片就停止，回報差異、測試與建議 commit 訊息，取得批准後才能繼續。代理限流與 metadata SSRF 已各自以獨立 change、commit 與 PR 驗證這套改善流程；後續列表狀態、公開路由、CI、文件與視覺亦採相同原則。」
