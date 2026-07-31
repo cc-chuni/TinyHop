@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from './views/HomeView.vue'
 import CreateLinkView from './views/CreateLinkView.vue'
+import { isRouteLoading } from './lib/loading-state.js'
 
 const routes = [
   { path: '/', name: 'home', component: HomeView },
@@ -12,4 +13,10 @@ const routes = [
   { path: '/:alias', name: 'public-link', component: () => import('./views/PublicLinkView.vue') },
 ]
 
-export default createRouter({ history: createWebHistory(), routes })
+const router = createRouter({ history: createWebHistory(), routes })
+
+router.beforeEach(() => { isRouteLoading.value = true })
+router.afterEach(() => { isRouteLoading.value = false })
+router.onError(() => { isRouteLoading.value = false })
+
+export default router

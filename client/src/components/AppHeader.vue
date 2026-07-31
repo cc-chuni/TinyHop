@@ -1,5 +1,5 @@
 <script setup>
-import { Menu, Plus, X } from '@lucide/vue'
+import { Menu, X } from '@lucide/vue'
 import { ref } from 'vue'
 import AppLogo from './AppLogo.vue'
 
@@ -22,12 +22,12 @@ const links = [
         <RouterLink v-for="item in links" :key="item.to" :to="item.to" class="flex h-full items-center border-b-[3px] border-transparent px-2 text-base font-medium hover:text-emerald-800" active-class="!border-emerald-800 text-emerald-900" exact-active-class="!border-emerald-800 text-emerald-900">
           {{ item.label }}
         </RouterLink>
-        <RouterLink to="/links/new" class="btn-primary"><Plus :size="21" />建立短網址</RouterLink>
+        <RouterLink to="/links/new" class="flex h-full items-center border-b-[3px] border-transparent px-2 text-base font-medium hover:text-emerald-800" active-class="!border-emerald-800 text-emerald-900" exact-active-class="!border-emerald-800 text-emerald-900">建立短網址</RouterLink>
       </nav>
     </div>
     <nav v-if="open" class="border-t border-zinc-200 px-5 py-4 md:hidden" aria-label="行動版導覽">
       <RouterLink v-for="item in links" :key="item.to" :to="item.to" class="block py-3 font-medium" @click="open = false">{{ item.label }}</RouterLink>
-      <RouterLink to="/links/new" class="btn-primary mt-2 w-full" @click="open = false"><Plus :size="20" />建立短網址</RouterLink>
+      <RouterLink to="/links/new" class="block py-3 font-medium" @click="open = false">建立短網址</RouterLink>
     </nav>
   </header>
 </template>
