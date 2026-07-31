@@ -1,5 +1,6 @@
 <script setup>
-import { ArrowRight, Copy, Eye, Link2, LockKeyhole, Plus, ToggleRight } from '@lucide/vue'
+import { ArrowRight, Link2, LockKeyhole, Plus, ToggleRight } from '@lucide/vue'
+import HomeHeroVisual from '../components/HomeHeroVisual.vue'
 import ManagementLayout from '../components/ManagementLayout.vue'
 </script>
 
@@ -16,18 +17,8 @@ import ManagementLayout from '../components/ManagementLayout.vue'
         </div>
       </div>
 
-      <div class="relative hidden min-h-[480px] lg:block" aria-hidden="true">
-        <div class="absolute right-8 top-2 w-[78%] rounded-lg border border-zinc-200 bg-white p-7 shadow-lg shadow-zinc-200/60">
-          <div class="mb-6 flex justify-between"><span class="text-sm text-zinc-600">長網址</span><span class="tracking-[.3em] text-zinc-300">•••</span></div>
-          <p class="leading-7 text-zinc-700">https://www.example.com/launch-campaign/<br>utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=launch</p>
-        </div>
-        <div class="absolute bottom-7 right-0 w-[72%] rounded-lg border border-zinc-200 bg-white p-7 shadow-lg shadow-zinc-200/60">
-          <span class="text-sm text-zinc-600">短網址</span>
-          <div class="mt-5 flex items-center justify-between border-b border-zinc-200 pb-5"><strong class="text-3xl text-emerald-800">tinyhop.cc/launch</strong><span class="icon-button"><Copy :size="20" /></span></div>
-          <div class="mt-5 flex gap-5 text-sm text-zinc-700"><span>● 啟用中</span><span class="flex items-center gap-1"><LockKeyhole :size="16" />密碼保護</span><span class="flex items-center gap-1"><Eye :size="16" />點擊數 1,288（示意）</span></div>
-        </div>
-        <div class="absolute bottom-36 left-[20%] flex h-20 w-20 items-center justify-center rounded-full border border-zinc-200 bg-white text-emerald-800 shadow-lg"><ArrowRight :size="42" /></div>
-        <div class="absolute bottom-[180px] left-[27%] right-[10%] border-t-2 border-emerald-800" />
+      <div class="hidden lg:block">
+        <HomeHeroVisual />
       </div>
     </section>
 
