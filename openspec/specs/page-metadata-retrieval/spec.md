@@ -89,7 +89,7 @@ tests:
 
 ---
 ### Requirement: Metadata retrieval prevents SSRF
-The metadata service MUST allow only HTTP/HTTPS, MUST resolve and reject loopback, private, link-local, and otherwise non-public targets before connecting, and MUST repeat destination validation after every redirect.
+The metadata service MUST allow only HTTP/HTTPS, MUST resolve and reject loopback, private, link-local, and otherwise non-public targets before connecting, MUST connect only to an address from that completed validation, and MUST repeat destination validation and connection pinning after every redirect.
 
 #### Scenario: Private address is requested directly
 - **WHEN** metadata retrieval resolves to a private or local address
@@ -99,75 +99,9 @@ The metadata service MUST allow only HTTP/HTTPS, MUST resolve and reject loopbac
 - **WHEN** an allowed public URL redirects to a private or local address
 - **THEN** the system rejects the redirected request without connecting to that target
 
-
-<!-- @trace
-source: core-short-link-management
-updated: 2026-07-31
-code:
-  - server/src/db/prisma.js
-  - client/src/components/AppLogo.vue
-  - vitest.config.js
-  - server/src/validators/links.js
-  - client/src/router.js
-  - client/src/main.js
-  - client/src/views/LinksView.vue
-  - .spectra.yaml
-  - client/src/views/HomeView.vue
-  - docs/design/README.md
-  - prisma/migrations/20260730115000_init_core_short_links/migration.sql
-  - client/src/App.vue
-  - client/vite.config.js
-  - .env.example
-  - server/src/server.js
-  - server/src/utils/owner-token.js
-  - client/src/lib/navigation.js
-  - client/src/style.css
-  - docs/design/02-my-links.png
-  - prisma/migrations/migration_lock.toml
-  - server/src/services/owner-service.js
-  - client/src/lib/api.js
-  - client/src/components/PublicBrand.vue
-  - client/src/components/AppHeader.vue
-  - server/src/app.js
-  - server/src/middleware/validate.js
-  - server/src/routes/links.js
-  - server/src/routes/metadata.js
-  - client/index.html
-  - client/src/views/UnavailableView.vue
-  - README.md
-  - prisma/schema.prisma
-  - server/src/utils/alias.js
-  - client/src/components/ManagementLayout.vue
-  - client/src/views/CreateLinkView.vue
-  - server/src/services/metadata-service.js
-  - server/src/middleware/management-security.js
-  - package.json
-  - server/src/routes/public-links.js
-  - server/src/services/link-service.js
-  - client/src/views/PublicLinkView.vue
-  - server/src/utils/http-error.js
-  - server/src/config/env.js
-  - client/package.json
-tests:
-  - client/src/lib/api.test.js
-  - server/tests/metadata-route.test.js
-  - server/tests/schema.test.js
-  - server/tests/link-list.integration.test.js
-  - server/tests/link-service.test.js
-  - server/tests/link-creation.integration.test.js
-  - server/tests/password-unlock.integration.test.js
-  - server/tests/app.test.js
-  - server/tests/public-resolution.integration.test.js
-  - server/tests/metadata-service.test.js
-  - server/tests/env.test.js
-  - server/tests/owner-authorization.integration.test.js
-  - client/src/views/LinksView.test.js
-  - server/tests/validators.test.js
-  - server/tests/owner-creation.integration.test.js
-  - client/src/views/CreateLinkView.test.js
-  - client/src/views/PublicLinkView.test.js
-  - server/tests/link-mutations.integration.test.js
--->
+#### Scenario: DNS answer changes after validation
+- **WHEN** a hostname has passed validation with a public address and a later DNS answer would return a private address
+- **THEN** the metadata connection uses only the validated public address and performs no unbound second lookup
 
 ---
 ### Requirement: Metadata resource usage is bounded
