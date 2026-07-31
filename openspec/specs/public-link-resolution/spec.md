@@ -171,80 +171,31 @@ tests:
 
 ---
 ### Requirement: Password attempts are rate limited
-The system MUST rate limit password verification attempts using a stable public request policy.
+The system MUST rate limit password verification attempts using a stable public request policy. When deployed behind a configured trusted reverse proxy, the limiter MUST derive independent buckets from each visitor's forwarded client address without trusting unconfigured proxy hops.
 
 #### Scenario: Limit is exceeded
 - **WHEN** a visitor exceeds the configured password-attempt threshold
 - **THEN** the system returns `429 RATE_LIMITED` without verifying another password
 
+#### Scenario: Visitors share a trusted reverse proxy
+- **WHEN** two visitors with different forwarded client addresses submit password attempts through the configured trusted proxy
+- **THEN** each visitor consumes a separate password-attempt bucket
+
+#### Scenario: Forwarded address arrives without trusted proxy configuration
+- **WHEN** a request supplies a forwarded client address through an unconfigured proxy hop
+- **THEN** the system does not use that untrusted address as the visitor identity
+
 
 <!-- @trace
-source: core-short-link-management
+source: harden-proxy-rate-limiting
 updated: 2026-07-31
 code:
-  - server/src/db/prisma.js
-  - client/src/components/AppLogo.vue
-  - vitest.config.js
-  - server/src/validators/links.js
-  - client/src/router.js
-  - client/src/main.js
-  - client/src/views/LinksView.vue
-  - .spectra.yaml
-  - client/src/views/HomeView.vue
-  - docs/design/README.md
-  - prisma/migrations/20260730115000_init_core_short_links/migration.sql
-  - client/src/App.vue
-  - client/vite.config.js
-  - .env.example
-  - server/src/server.js
-  - server/src/utils/owner-token.js
-  - client/src/lib/navigation.js
-  - client/src/style.css
-  - docs/design/02-my-links.png
-  - prisma/migrations/migration_lock.toml
-  - server/src/services/owner-service.js
-  - client/src/lib/api.js
-  - client/src/components/PublicBrand.vue
-  - client/src/components/AppHeader.vue
-  - server/src/app.js
-  - server/src/middleware/validate.js
-  - server/src/routes/links.js
-  - server/src/routes/metadata.js
-  - client/index.html
-  - client/src/views/UnavailableView.vue
-  - README.md
-  - prisma/schema.prisma
-  - server/src/utils/alias.js
-  - client/src/components/ManagementLayout.vue
-  - client/src/views/CreateLinkView.vue
   - server/src/services/metadata-service.js
-  - server/src/middleware/management-security.js
-  - package.json
-  - server/src/routes/public-links.js
-  - server/src/services/link-service.js
-  - client/src/views/PublicLinkView.vue
-  - server/src/utils/http-error.js
-  - server/src/config/env.js
-  - client/package.json
+  - README.md
+  - server/src/services/safe-fetch.js
 tests:
-  - client/src/lib/api.test.js
-  - server/tests/metadata-route.test.js
-  - server/tests/schema.test.js
-  - server/tests/link-list.integration.test.js
-  - server/tests/link-service.test.js
-  - server/tests/link-creation.integration.test.js
-  - server/tests/password-unlock.integration.test.js
-  - server/tests/app.test.js
-  - server/tests/public-resolution.integration.test.js
+  - server/tests/safe-fetch.test.js
   - server/tests/metadata-service.test.js
-  - server/tests/env.test.js
-  - server/tests/owner-authorization.integration.test.js
-  - client/src/views/LinksView.test.js
-  - server/tests/validators.test.js
-  - server/tests/owner-creation.integration.test.js
-  - client/src/views/CreateLinkView.test.js
-  - client/src/views/PublicLinkView.test.js
-  - server/tests/link-mutations.integration.test.js
 -->
 
 ---
