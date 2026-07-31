@@ -74,7 +74,7 @@ export function createLinkService({ prisma, ownerService, generateAliasFn = gene
       } catch (error) {
         if (!isUniqueConflict(error)) throw error
         if (input.alias) {
-          throw new HttpError(409, 'ALIAS_UNAVAILABLE', '此短網址代碼已無法使用。')
+          throw new HttpError(409, 'ALIAS_UNAVAILABLE', '此短網址代碼已被使用，請更換其他代碼。')
         }
       }
     }
