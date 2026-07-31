@@ -12,7 +12,7 @@ import ManagementLayout from '../components/ManagementLayout.vue'
         <h1 class="text-[clamp(2.5rem,4.3vw,4rem)] font-bold leading-[1.22] text-zinc-950">讓每一條長網址，<br>都更容易分享</h1>
         <p class="mt-8 text-lg leading-8 text-zinc-600">建立容易記住的短連結，隨時管理啟用狀態與密碼保護。</p>
         <div class="mt-10 flex flex-wrap items-center gap-5">
-          <RouterLink to="/links/new" class="btn-primary min-w-56"><Plus :size="22" />建立短網址<ArrowRight :size="21" /></RouterLink>
+          <RouterLink to="/links/new" class="btn-primary h-14 min-w-64 px-8 text-lg"><Plus :size="24" />建立短網址<ArrowRight :size="22" /></RouterLink>
           <RouterLink to="/links" class="inline-flex h-12 items-center gap-2 px-2 font-medium text-emerald-800 hover:text-emerald-950">查看我的短網址<ArrowRight :size="20" /></RouterLink>
         </div>
       </div>

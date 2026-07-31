@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Lock, Plus, Search, Trash2, X } from '@lucide/vue'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, ExternalLink, Lock, Plus, Search, Trash2, X } from '@lucide/vue'
 import ManagementLayout from '../components/ManagementLayout.vue'
 import { apiRequest } from '../lib/api.js'
 
@@ -72,11 +72,11 @@ async function confirmDelete() {
   <ManagementLayout>
     <div class="page-shell py-8 sm:py-10">
       <nav class="mb-5 flex gap-3 text-sm text-zinc-500" aria-label="麵包屑"><RouterLink to="/" class="hover:text-emerald-800">首頁</RouterLink><span>/</span><span aria-current="page">我的短網址</span></nav>
-      <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-start"><div><h1 class="text-3xl font-bold sm:text-4xl">我的短網址</h1><p class="mt-3 text-zinc-600">管理你建立的短連結與分享狀態</p></div><RouterLink to="/links/new" class="btn-primary"><Plus :size="21" />建立短網址</RouterLink></div>
+      <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><h1 class="text-3xl font-bold sm:text-4xl">我的短網址</h1><p class="mt-3 text-zinc-600">管理你建立的短連結與分享狀態</p></div><RouterLink to="/links/new" class="btn-primary"><Plus :size="21" />建立短網址</RouterLink></div>
 
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
         <label class="relative block w-full max-w-lg"><span class="sr-only">搜尋短網址</span><Search class="absolute left-4 top-3.5 text-zinc-500" :size="21" /><input v-model="search" class="text-field pl-12" placeholder="搜尋短網址、原始網址或備註"></label>
-        <label><span class="sr-only">篩選狀態</span><select v-model="status" class="text-field min-w-52"><option value="all">全部狀態</option><option value="active">啟用</option><option value="inactive">停用</option></select></label>
+        <label class="relative block"><span class="sr-only">篩選狀態</span><select v-model="status" class="text-field min-w-52 appearance-none pr-10"><option value="all">全部狀態</option><option value="active">啟用</option><option value="inactive">停用</option></select><ChevronDown class="pointer-events-none absolute right-4 top-3.5 text-zinc-500" :size="21" /></label>
       </div>
 
       <p v-if="error" class="mt-5 rounded-md bg-red-50 p-3 text-red-800" role="alert">{{ error }} <button class="ml-2 underline" @click="loadLinks()">重試</button></p>
