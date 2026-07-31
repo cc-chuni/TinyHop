@@ -2,6 +2,7 @@ import dns from 'node:dns/promises'
 import ipaddr from 'ipaddr.js'
 import { load } from 'cheerio'
 import { HttpError } from '../utils/http-error.js'
+import { pinnedFetch } from './safe-fetch.js'
 
 const DEFAULT_LIMITS = Object.freeze({
   maxRedirects: 3,
@@ -33,6 +34,11 @@ async function assertPublicTarget(url, lookupFn) {
   if (!addresses.length || addresses.some(({ address } = {}) => !isPublicAddress(address))) {
     throw new HttpError(400, 'METADATA_URL_BLOCKED', '此網址無法取得頁面資訊。')
   }
+
+  return addresses.map(({ address, family }) => ({
+    address,
+    family: family || (ipaddr.parse(address).kind() === 'ipv6' ? 6 : 4),
+  }))
 }
 
 async function readLimitedBody(response, maxBytes) {
@@ -66,7 +72,7 @@ async function readLimitedBody(response, maxBytes) {
 }
 
 export function createMetadataService({
-  fetchFn = globalThis.fetch,
+  fetchFn = pinnedFetch,
   lookupFn = dns.lookup,
   limits = DEFAULT_LIMITS,
 } = {}) {
@@ -74,7 +80,7 @@ export function createMetadataService({
     let currentUrl = new URL(originalUrl)
 
     for (let redirectCount = 0; redirectCount <= limits.maxRedirects; redirectCount += 1) {
-      await assertPublicTarget(currentUrl, lookupFn)
+      const validatedAddresses = await assertPublicTarget(currentUrl, lookupFn)
       const controller = new AbortController()
       const timeout = setTimeout(() => controller.abort(), limits.timeoutMs)
       let response
@@ -83,17 +89,16 @@ export function createMetadataService({
           redirect: 'manual',
           signal: controller.signal,
           headers: { Accept: 'text/html,application/xhtml+xml' },
-        })
+        }, validatedAddresses)
       } catch (error) {
-        if (error.name === 'AbortError') {
+        if (error.name === 'AbortError' || controller.signal.aborted) {
           throw new HttpError(504, 'METADATA_TIMEOUT', '取得頁面資訊逾時。')
         }
         throw new HttpError(502, 'METADATA_FETCH_FAILED', '無法取得頁面資訊。')
-      } finally {
-        clearTimeout(timeout)
       }
 
       if (response.status >= 300 && response.status < 400) {
+        clearTimeout(timeout)
         const location = response.headers.get('location')
         if (!location || redirectCount === limits.maxRedirects) {
           throw new HttpError(422, 'METADATA_TOO_MANY_REDIRECTS', '頁面轉址次數過多。')
@@ -103,14 +108,26 @@ export function createMetadataService({
       }
 
       if (!response.ok) {
+        clearTimeout(timeout)
         throw new HttpError(502, 'METADATA_FETCH_FAILED', '目標頁面無法讀取。')
       }
       const contentType = response.headers.get('content-type') || ''
       if (!contentType.toLowerCase().includes('text/html')) {
+        clearTimeout(timeout)
         throw new HttpError(422, 'METADATA_UNSUPPORTED_CONTENT', '目標內容不是 HTML 頁面。')
       }
 
-      const html = await readLimitedBody(response, limits.maxBytes)
+      let html
+      try {
+        html = await readLimitedBody(response, limits.maxBytes)
+      } catch (error) {
+        if (error.name === 'AbortError' || controller.signal.aborted) {
+          throw new HttpError(504, 'METADATA_TIMEOUT', '取得頁面資訊逾時。')
+        }
+        throw error
+      } finally {
+        clearTimeout(timeout)
+      }
       const $ = load(html)
       return {
         title: $('title').first().text().trim(),

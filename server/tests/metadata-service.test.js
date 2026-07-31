@@ -29,6 +29,26 @@ describe('metadata retrieval safety', () => {
       description: 'A safe description',
     })
     expect(globalThis.executed).toBeUndefined()
+    expect(fetchFn).toHaveBeenCalledWith(
+      new URL('https://example.com/'),
+      expect.any(Object),
+      [{ address: '93.184.216.34', family: 4 }],
+    )
+  })
+
+  it('pins the connection to addresses returned by the completed safety lookup', async () => {
+    const lookupFn = vi.fn().mockResolvedValueOnce([
+      { address: '93.184.216.34', family: 4 },
+    ])
+    const fetchFn = vi.fn().mockResolvedValue(htmlResponse('<title>Pinned</title>'))
+    const service = createMetadataService({ fetchFn, lookupFn })
+
+    await service.retrieve('https://example.com')
+
+    expect(lookupFn).toHaveBeenCalledTimes(1)
+    expect(fetchFn.mock.calls[0][2]).toEqual([
+      { address: '93.184.216.34', family: 4 },
+    ])
   })
 
   it.each([
@@ -98,6 +118,32 @@ describe('metadata retrieval safety', () => {
       new Promise((_resolve, reject) => {
         signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
       }),
+    )
+    const service = createMetadataService({
+      fetchFn,
+      lookupFn: publicLookup,
+      limits: { maxBytes: 16, maxRedirects: 3, timeoutMs: 5 },
+    })
+
+    await expect(service.retrieve('https://example.com')).rejects.toMatchObject({
+      code: 'METADATA_TIMEOUT',
+    })
+  })
+
+  it('keeps the timeout active while the response body is being read', async () => {
+    const fetchFn = vi.fn((_url, { signal }) =>
+      Promise.resolve(
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              signal.addEventListener('abort', () =>
+                controller.error(new DOMException('Aborted', 'AbortError')),
+              )
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'text/html' } },
+        ),
+      ),
     )
     const service = createMetadataService({
       fetchFn,
