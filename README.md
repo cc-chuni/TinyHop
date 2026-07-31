@@ -18,7 +18,7 @@ TinyHop 是一個以面試題為基礎完成的縮網址服務。匿名使用者
 - 前端：Vue 3、Vue Router、Vite、Tailwind CSS、Lucide
 - 後端：Node.js、Express、Zod、REST API
 - 資料：PostgreSQL、Prisma ORM、Prisma Migrate
-- 測試：Vitest、Vue Test Utils、Supertest、Playwright 視覺驗收
+- 測試：Vitest、Vue Test Utils、Supertest
 - 部署：單一 Render Web Service 提供 API 與 Vue 靜態檔，搭配 Render PostgreSQL
 
 前後端採同源部署，降低 Cookie、CORS 與環境設定複雜度。開發環境由 Vite 將 `/api` 代理至 Express，production 則由 Express 提供 `client/dist`。
