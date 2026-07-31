@@ -5,7 +5,7 @@ import { apiRequest } from '../lib/api.js'
 
 vi.mock('../lib/api.js', () => ({ apiRequest: vi.fn() }))
 const global = { stubs: { RouterLink: { template: '<a><slot /></a>' } } }
-const item = { id: 'link-1', alias: 'launch', originalUrl: 'https://example.com', note: '活動', isActive: true, isPasswordProtected: false }
+const item = { id: 'link-1', alias: 'launch', originalUrl: 'https://example.com', note: '活動', isActive: true, isPasswordProtected: false, clickCount: 0 }
 
 describe('LinksView', () => {
   beforeEach(() => {

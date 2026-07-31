@@ -668,3 +668,39 @@ tests:
   - client/src/views/PublicLinkView.test.js
   - server/tests/link-mutations.integration.test.js
 -->
+
+---
+### Requirement: List responses include click count
+The system SHALL include each link's cumulative click count in owner-facing list and creation responses, and SHALL NOT include click count in public resolution responses.
+
+#### Scenario: List includes click count
+- **WHEN** an owner requests their link list
+- **THEN** each returned link includes its current click count
+
+#### Scenario: Newly created link starts at zero
+- **WHEN** an owner creates a new link
+- **THEN** the created link's click count is 0
+
+#### Scenario: Public resolution omits click count
+- **WHEN** a visitor receives a public resolution or unlock response
+- **THEN** the response does not contain a click count field
+
+<!-- @trace
+source: add-link-click-count
+updated: 2026-07-31
+code:
+  - server/src/routes/public-links.js
+  - .spectra.yaml
+  - prisma/migrations/20260731123008_add_click_count/migration.sql
+  - prisma/migrations/migration_lock.toml
+  - prisma/schema.prisma
+  - CLAUDE.md
+  - client/src/views/LinksView.vue
+  - server/src/services/link-service.js
+tests:
+  - server/tests/password-unlock.integration.test.js
+  - client/src/views/LinksView.test.js
+  - server/tests/link-list.integration.test.js
+  - server/tests/link-creation.integration.test.js
+  - server/tests/public-resolution.integration.test.js
+-->

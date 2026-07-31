@@ -61,6 +61,7 @@ export function createPublicLinksRouter({ linkService, renderClient }) {
     try {
       const link = await linkService.resolvePublic(parsed.data)
       if (!link.passwordHash) {
+        await linkService.incrementClickCount(parsed.data)
         response.redirect(302, link.originalUrl)
         return
       }

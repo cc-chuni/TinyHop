@@ -82,4 +82,40 @@ describe('public link resolution', () => {
     expect(serialized).not.toContain('Hash')
     expect(serialized).not.toContain('originalUrl')
   })
+
+  it('increments click count exactly once per successful redirect', async () => {
+    const alias = `${marker}-clickcount`
+    await prisma.shortLink.create({
+      data: { ownerId: owner.id, alias, originalUrl: 'https://example.com/clickcount' },
+    })
+
+    await request(createApp({ serveClient: false, prisma })).get(`/${alias}`)
+
+    const link = await prisma.shortLink.findUnique({ where: { alias } })
+    expect(link.clickCount).toBe(1)
+  })
+
+  it('does not change click count when only checking password requirement', async () => {
+    const before = await prisma.shortLink.findUnique({ where: { alias: `${marker}-active` } })
+
+    await request(createApp({ serveClient: false, prisma })).get(
+      `/api/public/links/${marker}-active`,
+    )
+
+    const after = await prisma.shortLink.findUnique({ where: { alias: `${marker}-active` } })
+    expect(after.clickCount).toBe(before.clickCount)
+  })
+
+  it('increments click count atomically under concurrent redirects', async () => {
+    const alias = `${marker}-concurrent`
+    await prisma.shortLink.create({
+      data: { ownerId: owner.id, alias, originalUrl: 'https://example.com/concurrent' },
+    })
+    const app = createApp({ serveClient: false, prisma })
+
+    await Promise.all(Array.from({ length: 5 }, () => request(app).get(`/${alias}`)))
+
+    const link = await prisma.shortLink.findUnique({ where: { alias } })
+    expect(link.clickCount).toBe(5)
+  })
 })
