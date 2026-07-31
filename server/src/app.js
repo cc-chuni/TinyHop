@@ -21,6 +21,7 @@ export function createApp({ serveClient = true, prisma = defaultPrisma, env = lo
   const metadataService = createMetadataService()
 
   app.disable('x-powered-by')
+  if (env.trustProxyHops > 0) app.set('trust proxy', env.trustProxyHops)
   app.use(express.json({ limit: '32kb' }))
 
   app.get('/api/health', (_request, response) => {

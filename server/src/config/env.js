@@ -12,6 +12,17 @@ function parsePort(value) {
   return port
 }
 
+function parseTrustProxyHops(value) {
+  if (value === undefined || value === '') return 0
+
+  const hops = Number(value)
+  if (!Number.isInteger(hops) || hops < 0) {
+    throw new Error('TRUST_PROXY_HOPS must be a non-negative integer')
+  }
+
+  return hops
+}
+
 export function loadEnv(source = process.env) {
   const nodeEnv = source.NODE_ENV || 'development'
   if (!VALID_NODE_ENVS.has(nodeEnv)) {
@@ -21,6 +32,7 @@ export function loadEnv(source = process.env) {
   return Object.freeze({
     nodeEnv,
     port: parsePort(source.PORT),
+    trustProxyHops: parseTrustProxyHops(source.TRUST_PROXY_HOPS),
     isProduction: nodeEnv === 'production',
     ownerCookieName: source.OWNER_COOKIE_NAME || 'tinyhop_owner',
     trustedOrigins: (source.APP_ORIGIN || 'http://localhost:5173,http://localhost:3000')
