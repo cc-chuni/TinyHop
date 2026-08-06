@@ -4,7 +4,7 @@
 
 TinyHop 是一個縮網址服務網站。匿名使用者不需註冊即可建立及管理自己的短網址；公開訪客則會被直接轉址、要求輸入密碼，或看到不洩漏內部狀態的共用不可用頁。
 
-TinyHop網站：[https://tinyhop.onrender.com/](https://tinyhop.onrender.com/)
+TinyHop網站：[https://tinyhop.t-w.workers.dev/](https://tinyhop.t-w.workers.dev/)
 
 
 ## 功能
@@ -25,7 +25,7 @@ TinyHop網站：[https://tinyhop.onrender.com/](https://tinyhop.onrender.com/)
 - 後端：Node.js、Express、Zod、REST API
 - 資料：PostgreSQL、Prisma ORM、Prisma Migrate
 - 測試：Vitest、Vue Test Utils、Supertest
-- 部署：單一 Render Web Service 提供 API 與 Vue 靜態檔，搭配 Render PostgreSQL
+- 部署：單一 Render Web Service 提供 API 與 Vue 靜態檔，搭配 Render PostgreSQL；前方由 Cloudflare Worker reverse proxy 作為對外入口，緩解免費方案冷啟動
 
 前後端採同源部署，降低 Cookie、CORS 與環境設定複雜度。開發環境由 Vite 將 `/api` 代理至 Express，production 則由 Express 提供 `client/dist`。
 
@@ -138,6 +138,18 @@ npx prisma migrate deploy   # 套用已提交的 migration
 6. 部署後依下方清單執行 smoke test。
 
 請勿將 `.env`、資料庫連線字串、Cookie Token 或任何真實密鑰提交到 Git。
+
+## Cloudflare Worker Wake Proxy
+
+Render 免費方案閒置約 15 分鐘後會休眠，下次請求需 30-60 秒冷啟動。TinyHop 目前在 Render 前方加了一層 Cloudflare Worker reverse proxy 緩解這個問題，對外網址也已改用 Worker 提供的網址（見上方連結）。部署方式：
+
+1. 在 Cloudflare 建立 Worker，部署 [`cloudflare-proxy/worker.js`](cloudflare-proxy/worker.js)，取得 `*.workers.dev` 網址（目前使用：[https://tinyhop.t-w.workers.dev/](https://tinyhop.t-w.workers.dev/)）
+2. 回 Render 更新環境變數：
+   - `APP_ORIGIN`：加入 Worker 網址，例如 `https://<your-service>.onrender.com,https://<your-worker>.workers.dev`
+   - `TRUST_PROXY_HOPS`：在上方基本設定的 `1` 之上再 `+1`（Worker 對後端來說多了一層轉發）
+3. 目前搭配 UptimeRobot 每 5 分鐘 ping Render 後端網址（不是 Worker 網址），降低休眠發生機率
+
+加了這層 proxy 後，後端醒著時完整透傳請求；後端還在冷啟動時，會顯示自訂 loading 畫面並在背景輪詢，直到準備好才整頁刷新一次。設計細節與取捨記錄於 [`openspec/changes/archive/2026-08-06-add-render-wake-proxy/design.md`](openspec/changes/archive/2026-08-06-add-render-wake-proxy/design.md)。
 
 ## 驗收與 Smoke Test
 
