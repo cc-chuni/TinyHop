@@ -29,20 +29,21 @@ The system SHALL return a self-contained HTML loading page when the Render backe
 
 #### Scenario: Backend does not respond within timeout
 - **WHEN** the Render backend has not returned a response within the configured timeout of the proxy's request
-- **THEN** the proxy SHALL return an HTTP 200 response containing the loading page HTML, marked with `<meta name="tinyhop-wake-proxy" content="loading" />`, and the page SHALL poll its own URL via `fetch` every 2 seconds without a full page navigation until that marker is absent from the response, at which point it SHALL perform exactly one full page reload
+- **THEN** the proxy SHALL return an HTTP 503 response containing the loading page HTML, marked with `<meta name="tinyhop-wake-proxy" content="loading" />`, and the page SHALL poll its own URL via `fetch` every 2 seconds without a full page navigation until that marker is absent from the response, at which point it SHALL perform exactly one full page reload
 
 #### Scenario: Backend request fails with a network error
 - **WHEN** the proxy's fetch call to the Render backend throws an exception before any response is received
-- **THEN** the proxy SHALL treat this the same as a timeout and return the loading page HTML, and MUST NOT expose the raw exception to the client
+- **THEN** the proxy SHALL treat this the same as a timeout and return the loading page HTML with an HTTP 503 status, and MUST NOT expose the raw exception to the client
 
 
 <!-- @trace
-source: add-render-wake-proxy
+source: fix-worker-loading-status-code
 updated: 2026-08-06
 code:
   - cloudflare-proxy/worker.js
-  - client/src/components/LoadingScreen.vue
-  - cloudflare-proxy/wrangler.toml
+  - package.json
+tests:
+  - cloudflare-proxy/worker.test.js
 -->
 
 ---
@@ -51,7 +52,7 @@ The system SHALL detect when the Render backend has responded within the timeout
 
 #### Scenario: Backend responds quickly with a non-application HTML page
 - **WHEN** the Render backend returns an HTML response within the configured timeout, and that response body does not contain the marker `<title>TinyHop</title>`
-- **THEN** the proxy SHALL return its own loading page HTML instead of the unrecognized response, MUST NOT forward the unrecognized response body to the client
+- **THEN** the proxy SHALL return its own loading page HTML with an HTTP 503 status instead of the unrecognized response, MUST NOT forward the unrecognized response body to the client
 
 #### Scenario: Backend responds with the application shell
 - **WHEN** the Render backend returns an HTML response within the configured timeout, and that response body contains `<title>TinyHop</title>`
@@ -59,12 +60,13 @@ The system SHALL detect when the Render backend has responded within the timeout
 
 
 <!-- @trace
-source: add-render-wake-proxy
+source: fix-worker-loading-status-code
 updated: 2026-08-06
 code:
   - cloudflare-proxy/worker.js
-  - client/src/components/LoadingScreen.vue
-  - cloudflare-proxy/wrangler.toml
+  - package.json
+tests:
+  - cloudflare-proxy/worker.test.js
 -->
 
 ---
