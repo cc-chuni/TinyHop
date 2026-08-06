@@ -9,6 +9,8 @@
 </template>
 
 <style scoped>
+/* Mirrored in cloudflare-proxy/worker.js's LOADING_HTML — keep both in sync:
+   background #fdfdfc | spinner dot #e8a83c | orbit duration 2s */
 .spinner {
   position: relative;
   width: 96px;
