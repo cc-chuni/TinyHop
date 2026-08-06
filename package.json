@@ -10,7 +10,7 @@
     "start": "node server/src/server.js",
     "build": "npm --prefix client run build",
     "prisma:validate": "prisma validate",
-    "test": "vitest run server && npm --prefix client test",
+    "test": "vitest run server && vitest run cloudflare-proxy && npm --prefix client test",
     "test:watch": "vitest",
     "check": "npm test && npm run build && npm run prisma:validate"
   },
